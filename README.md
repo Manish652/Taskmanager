@@ -101,7 +101,7 @@ cd server
 npm install
 ```
 
-Edit `.env` (already created):
+Edit `.env` 
 ```env
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/taskmanager

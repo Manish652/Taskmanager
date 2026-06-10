@@ -1,14 +1,15 @@
-const express = require('express');
-const router = express.Router();
-const {
+import { Router } from 'express';
+import {
   getTasks,
   createTask,
   updateTask,
   toggleTaskStatus,
   deleteTask,
   getTask,
-} = require('../controllers/taskController');
-const { protect } = require('../middleware/auth');
+} from '../controllers/taskController.js';
+import { protect } from '../middleware/auth.js';
+
+const router = Router();
 
 // All task routes are protected
 router.use(protect);
@@ -20,4 +21,4 @@ router.put('/:id', updateTask);
 router.patch('/:id/toggle', toggleTaskStatus);
 router.delete('/:id', deleteTask);
 
-module.exports = router;
+export default router;

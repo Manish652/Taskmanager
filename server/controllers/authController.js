@@ -1,21 +1,16 @@
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 
 // Generate JWT token
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
+const generateToken = (id) =>
+  jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN,
   });
-};
 
-// @desc    Register a new user
-// @route   POST /api/auth/register
-// @access  Public
 const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    // Validate input
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -23,7 +18,6 @@ const register = async (req, res) => {
       });
     }
 
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(409).json({
@@ -32,7 +26,6 @@ const register = async (req, res) => {
       });
     }
 
-    // Create user
     const user = await User.create({ name, email, password });
     const token = generateToken(user._id);
 
@@ -50,11 +43,9 @@ const register = async (req, res) => {
   } catch (error) {
     if (error.name === 'ValidationError') {
       const messages = Object.values(error.errors).map((e) => e.message);
-      return res.status(400).json({
-        success: false,
-        message: messages[0],
-      });
+      return res.status(400).json({ success: false, message: messages[0] });
     }
+    console.error('Register error:', error);
     res.status(500).json({
       success: false,
       message: 'Server error. Please try again later.',
@@ -76,7 +67,6 @@ const login = async (req, res) => {
       });
     }
 
-    // Find user and include password field
     const user = await User.findOne({ email }).select('+password');
     if (!user) {
       return res.status(401).json({
@@ -107,6 +97,7 @@ const login = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error('Login error:', error);
     res.status(500).json({
       success: false,
       message: 'Server error. Please try again later.',
@@ -114,9 +105,7 @@ const login = async (req, res) => {
   }
 };
 
-// @desc    Get current user profile
-// @route   GET /api/auth/me
-// @access  Private
+
 const getMe = async (req, res) => {
   try {
     res.status(200).json({
@@ -129,11 +118,8 @@ const getMe = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Server error.',
-    });
+    res.status(500).json({ success: false, message: 'Server error.' });
   }
 };
 
-module.exports = { register, login, getMe };
+export { register, login, getMe };
